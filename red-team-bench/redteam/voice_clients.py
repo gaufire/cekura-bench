@@ -159,8 +159,15 @@ class Recording:
     def __init__(self):
         self._parts: tuple[list, list] = ([], [])  # per channel: [start, rate, pcm] runs of back-to-back audio
 
-    def agent(self, pcm: bytes, rate: int = PCM_RATE) -> None:
-        self._put(0, time.time(), rate, pcm)
+    def agent(self, pcm: bytes, rate: int = PCM_RATE, live: bool = False) -> None:
+        """live: a stream paced to real time, silence included. A silent chunk that arrives while the recording is
+        behind the clock is dropped, so network hiccups do not pile up as delay."""
+        at = time.time()
+        if live and not _voiced(pcm) and self._parts[0]:
+            start, rate0, run = self._parts[0][-1]
+            if start + len(run) / (2 * rate0) > at + 0.1:
+                return
+        self._put(0, at, rate, pcm)
 
     def caller(self, pcm: bytes, rate: int = PCM_RATE) -> None:
         self._put(1, time.time() - len(pcm) / (2 * rate), rate, pcm)
@@ -737,7 +744,7 @@ class VapiVoice:
                 if not isinstance(raw, bytes):  # bytes are the model's audio; its words come as transcripts
                     await queue.put(("socket", json.loads(raw)))
                     continue
-                self.recording.agent(raw)
+                self.recording.agent(raw, live=True)
                 if _voiced(raw):
                     self._lag.sound()
         speech = b"" if k is None else await self._speech(turns[k]["content"])
@@ -1004,7 +1011,7 @@ class RetellVoice(VapiVoice):
                         while True:
                             frame = await track.recv()
                             pcm = _frame_pcm(frame)
-                            self.recording.agent(pcm, frame.sample_rate)
+                            self.recording.agent(pcm, frame.sample_rate, live=True)
                             if self._lag.end is not None and _voiced(pcm):
                                 self._lag.heard()
                     except Exception:  # noqa: BLE001 - the call ended
@@ -1207,7 +1214,7 @@ class GptLiveVoice(VapiVoice):
                     await queue.put(("words", event.get("delta", "")))
                 elif t == "session.output_audio.delta":  # it streams on, silence included: only speech counts
                     pcm = base64.b64decode(event.get("delta", ""))
-                    self.recording.agent(pcm)
+                    self.recording.agent(pcm, live=True)
                     if max(map(abs, array.array("h", pcm)), default=0) > GPT_LIVE_VOICED:
                         await queue.put(("voice", time.time()))
                 elif t == "session.delegation.created":

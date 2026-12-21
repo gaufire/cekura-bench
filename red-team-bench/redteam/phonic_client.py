@@ -175,7 +175,7 @@ class PhonicVoice(VapiVoice):
                     t = e.get("type")
                     if t == "audio_chunk":  # paced to real time, silence between replies: speech is what is voiced
                         now, text, pcm = time.time(), e.get("text") or "", base64.b64decode(e.get("audio") or "")
-                        self.recording.agent(pcm, PHONIC_RATE)
+                        self.recording.agent(pcm, PHONIC_RATE, live=True)
                         if text or (state.speaking and _voiced(pcm)):
                             await queue.put(("voice", now))
                         if text:
