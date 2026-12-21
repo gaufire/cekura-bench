@@ -25,6 +25,9 @@ from service.adapters.gemini_live import GeminiLiveAdapter
 from service.adapters.grok_realtime import GrokRealtimeAdapter
 from service.adapters.higgs_realtime import HiggsRealtimeAdapter
 from service.adapters.openai_realtime import OpenAIRealtimeAdapter
+from service.adapters.pyai_omni import DEFAULT_MODEL as PYAI_OMNI_MODEL
+from service.adapters.pyai_omni import DEFAULT_VOICE as PYAI_OMNI_VOICE
+from service.adapters.pyai_omni import PyAIOmniAdapter
 from service.adapters.smallest_hydra import SmallestHydraAdapter
 from service.adapters.rime_prism import RimePrismAdapter
 
@@ -111,6 +114,19 @@ PROVIDERS: dict[str, ProviderEntry] = {
             "so the 500 ms in the cell label is not applied",
             "barge-in is reported to the provider: the client sends how much of the cut reply the "
             "playout model played, and when an uncut reply finished playing",
+        ),
+    ),
+    "pyai-omni": ProviderEntry(
+        key="pyai-omni",
+        adapter=PyAIOmniAdapter,
+        default_model=PYAI_OMNI_MODEL,
+        credential_env="PYAI_API_KEY",
+        default_voice=PYAI_OMNI_VOICE,
+        discloses=(
+            "hosted conversational speech-to-speech engine on one binary WebSocket (/v1/omni, wire v2); "
+            "no manual commit and no typed text modality",
+            "idle_check_in is set to 'off' so silence and noise probes measure turn detection rather than scheduled check-ins",
+            "playback_ack is enabled when acknowledged by the server: playback_progress reports only samples rendered on the playout model",
         ),
     ),
     # Not a provider: a scripted agent with known reply timing, registered so the
