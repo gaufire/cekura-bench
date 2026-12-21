@@ -118,6 +118,7 @@ class AzureRealtimeVoice(VapiVoice):
                                   "audio": base64.b64encode(spoken[i:i + CHUNK]).decode()})
             await self._send({"type": "input_audio_buffer.commit"})
             self._lag.spoke()
+            self.recording.caller(spoken)
             await self._until("input_audio_buffer.committed")
 
     async def _listen(self) -> SimpleNamespace:
@@ -126,9 +127,12 @@ class AzureRealtimeVoice(VapiVoice):
         async for raw in self._open[0]:
             event = json.loads(raw)
             kind = event.get("type")
-            if kind == "response.audio.delta" and _voiced(base64.b64decode(event.get("delta") or "")):
-                out.onset = out.onset or time.time()  # the reply is the last response's speech, after any tools
-                self._lag.sound(out.onset)
+            if kind == "response.audio.delta":
+                pcm = base64.b64decode(event.get("delta") or "")
+                self.recording.agent(pcm)  # 24 kHz, as the session's input
+                if _voiced(pcm):
+                    out.onset = out.onset or time.time()  # the reply is the last response's speech, after any tools
+                    self._lag.sound(out.onset)
             elif kind == "error":
                 out.status = json.dumps(event.get("error"))[:300]
                 if "rate" not in out.status.lower() and "server" not in out.status.lower():
