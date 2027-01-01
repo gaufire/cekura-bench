@@ -39,6 +39,7 @@ from tts_bench.adapters.inworld import InworldAdapter
 from tts_bench.adapters.mistral_realtime import MistralRealtimeAdapter
 from tts_bench.adapters.murf import MurfAdapter
 from tts_bench.adapters.openai_tts import OpenAITTSAdapter
+from tts_bench.adapters.pyai_speak import PyAISpeakHTTPAdapter
 from tts_bench.adapters.rime import RimeAdapter
 from tts_bench.adapters.smallest import SmallestAdapter
 from tts_bench.adapters.soniox import SonioxAdapter
@@ -284,6 +285,11 @@ PROVIDERS: dict[str, ProviderEntry] = {
               "reply before t0; text appends, flush ends a turn (flushed), cancel is answered by cancelled; one turn at a "
               "time per socket; normalize on and language eng, as Boson asked; the server paces audio at playback "
               "speed once the client holds 1 s of it",
+    ),
+    "pyai-speak": ProviderEntry(
+        "pyai-speak", PyAISpeakHTTPAdapter, "PYAI_API_KEY",
+        (Model("pyai-speak", "stock_brooke_en_us", rate=24000),),
+        notes="PyAI Speak over HTTP streaming POST /v1/audio/speech, raw 24kHz PCM16 streamed back; whole text per request.",
     ),
 }
 
