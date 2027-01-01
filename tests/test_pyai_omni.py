@@ -460,7 +460,7 @@ class TestPyAIOmniConfig:
             config_kwargs={
                 "instructions": "Be brief.",
                 "first_message": "Thanks for calling Cedarwood.",
-                "voice": "stock_aria_en",
+                "voice": "stock_dorit_en_us",
                 "tools": (read_tool, write_tool),
                 "turn_detection": TurnDetection("server_vad", silence_duration_ms=500),
             }
@@ -471,7 +471,7 @@ class TestPyAIOmniConfig:
         assert payload["language"] == "en"
         assert payload["idle_check_in"] == "off"
         assert payload["playback_ack"] is True
-        assert payload["voice_id"] == "stock_aria_en"
+        assert payload["voice_id"] == "stock_dorit_en_us"
         assert payload["endpointing_ms"] == 500
         assert "greeting" not in payload
         assert "Thanks for calling Cedarwood." in payload["persona"]
@@ -639,7 +639,7 @@ class TestPyAIOmniMockServer:
                 url=server.url,
                 config=SessionConfig(
                     instructions="Be helpful.",
-                    voice="stock_aria_en",
+                    voice="stock_dorit_en_us",
                     turn_detection=TurnDetection("server_vad", silence_duration_ms=500),
                 ),
             )

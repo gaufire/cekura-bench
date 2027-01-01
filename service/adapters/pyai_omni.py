@@ -50,7 +50,7 @@ from service.adapters.base import AdapterError, RealtimeAdapter, SessionConfig, 
 URL = "wss://api.pyai.com/v1/omni"
 URL_ENV = "PYAI_OMNI_URL"
 DEFAULT_MODEL = "pyai-omni-realtime"
-DEFAULT_VOICE = "stock_aria_en"
+DEFAULT_VOICE = "stock_dorit_en_us"
 CONNECT_TIMEOUT_S = 20.0
 
 TAG_AUDIO = 0x01
