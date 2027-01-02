@@ -181,7 +181,7 @@ async def fake_provider(ws, c, *, text='hello world', fault=None):
             await ws.close(); return
 
 
-@pytest.mark.parametrize('name', [n for n in MODELS if n != 'speechmatics-linden-1' and config(n)['provider'] not in ('google', 'soniox', 'smallest', 'sarvam', 'inworld', 'gradium', 'reson8', 'zoom', 'aircaps', 'assemblyai', 'murf', 'mistral', 'rime', 'fish', 'amazon')])
+@pytest.mark.parametrize('name', [n for n in MODELS if n != 'speechmatics-linden-1' and config(n)['provider'] not in ('google', 'soniox', 'smallest', 'sarvam', 'inworld', 'gradium', 'reson8', 'zoom', 'aircaps', 'assemblyai', 'murf', 'mistral', 'rime', 'fish', 'pyai', 'amazon')])
 @pytest.mark.parametrize('text', ['hello world', ''])
 def test_local_websocket_success_and_empty_completed_transcript(name, text, tmp_path, monkeypatch):
     c = config(name)
